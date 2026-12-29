@@ -7,6 +7,8 @@ local Button = require(script.Parent.Button)
 local Toggle = require(script.Parent.Toggle)
 local Slider = require(script.Parent.Slider)
 local Text = require(script.Parent.Text)
+local Dropdown = require(script.Parent.Dropdown)
+local TextBox = require(script.Parent.TextBox)
 
 function Groupbox:AddButton(config)
 	local b = Button.new(self, config)
@@ -37,6 +39,18 @@ function Groupbox:AddParagraph(config)
 	local p = Text.Paragraph(self, config)
 	self:_Add(p.Root, config.Title)
 	return p
+end
+
+function Groupbox:AddDropdown(flag, config)
+	local d = Dropdown.new(self, flag, config)
+	self:_Add(d.Root, d.Text)
+	return d
+end
+
+function Groupbox:AddTextBox(flag, config)
+	local t = TextBox.new(self, flag, config)
+	self:_Add(t.Root, t.Text)
+	return t
 end
 
 return Groupbox

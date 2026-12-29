@@ -59,6 +59,15 @@ jugador:AddToggle("InfJump", {
 local estado = main:AddGroupbox({ Name = "Estado", Icon = "activity", Side = "Right" })
 estado:AddLabel("Sesión: 00:42:18 · Beli ganados: 2.4M")
 estado:AddParagraph({ Title = "Tip", Content = "Activa Auto Farm para desbloquear sus opciones dependientes." })
+estado:AddDropdown("Metodo", {
+	Text = "Método",
+	Values = { "Arriba", "Detrás", "Abajo" },
+	Default = "Arriba",
+})
+estado:AddTextBox("ConfigName", {
+	Text = "Nombre de config",
+	Placeholder = "farm-nocturno",
+})
 estado:AddButton({
 	Text = "Descargar UI",
 	Icon = "log-out",
