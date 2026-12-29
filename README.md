@@ -30,6 +30,7 @@ veil-ui/
 │       ├── Progress.lua
 │       ├── Search.lua
 │       ├── Slider.lua
+│       ├── Stat.lua
 │       ├── Text.lua
 │       ├── TextBox.lua
 │       └── Toggle.lua
@@ -70,7 +71,7 @@ grupo:AddColorPicker("ESPColor", {
 
 Keybind lets users assign a keyboard or mouse button; Escape clears the binding. Its `Mode` option is not wired to an activation callback yet. ColorPicker includes a swatch, hue bar and editable hex value; its saturation/value area is currently visual only.
 
-## Búsqueda, dependencias, progreso, notificaciones y loader
+## Búsqueda, dependencias, progreso, estadísticas, notificaciones y loader
 
 ```lua
 local Search = require(src.Elements.Search)
@@ -84,6 +85,16 @@ grupo:AddDependency(farmToggle, function(dep)
 end)
 
 grupo:AddProgress({ Text = "Nivel 1240 → 1241", Value = 64 })
+
+local fps = grupo:AddStat({
+    Label = "FPS",
+    Value = 60,
+    Unit = "",
+    Icon = "gauge",
+    History = { 40, 55, 48, 62, 58, 70, 65, 72 },
+})
+grupo:AddStat({ Label = "Ping", Value = 48, Unit = "ms", Icon = "wifi" })
+fps:Set(72, { 45, 52, 60, 68, 72 })
 
 local Notification = require(src.Elements.Notification)
 Notification.Attach(Window)

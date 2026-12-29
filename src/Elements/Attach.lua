@@ -13,6 +13,7 @@ local Keybind = require(script.Parent.Keybind)
 local ColorPicker = require(script.Parent.ColorPicker)
 local Progress = require(script.Parent.Progress)
 local Dependency = require(script.Parent.Dependency)
+local Stat = require(script.Parent.Stat)
 
 function Groupbox:AddButton(config)
 	local b = Button.new(self, config)
@@ -79,6 +80,12 @@ function Groupbox:AddDependency(parentToggle, buildFn)
 	local d = Dependency.new(self, parentToggle, buildFn)
 	self:_Add(d.Root, nil, false)
 	return d
+end
+
+function Groupbox:AddStat(config)
+	local s = Stat.new(self, config)
+	self:_Add(s.Root, s.Label)
+	return s
 end
 
 return Groupbox

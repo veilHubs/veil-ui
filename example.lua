@@ -103,6 +103,19 @@ estado:AddColorPicker("ESPColor", {
 	Default = Color3.fromRGB(200, 242, 90),
 })
 estado:AddProgress({ Text = "Nivel 1240 → 1241", Value = 64 })
+estado:AddStat({
+	Label = "FPS",
+	Value = 60,
+	Unit = "",
+	Icon = "gauge",
+	History = { 40, 55, 48, 62, 58, 70, 65, 72 },
+})
+estado:AddStat({
+	Label = "Ping",
+	Value = 48,
+	Unit = "ms",
+	Icon = "wifi",
+})
 estado:AddButton({
 	Text = "Descargar UI",
 	Icon = "log-out",
