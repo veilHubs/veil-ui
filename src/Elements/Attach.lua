@@ -9,6 +9,8 @@ local Slider = require(script.Parent.Slider)
 local Text = require(script.Parent.Text)
 local Dropdown = require(script.Parent.Dropdown)
 local TextBox = require(script.Parent.TextBox)
+local Keybind = require(script.Parent.Keybind)
+local ColorPicker = require(script.Parent.ColorPicker)
 
 function Groupbox:AddButton(config)
 	local b = Button.new(self, config)
@@ -51,6 +53,18 @@ function Groupbox:AddTextBox(flag, config)
 	local t = TextBox.new(self, flag, config)
 	self:_Add(t.Root, t.Text)
 	return t
+end
+
+function Groupbox:AddKeybind(flag, config)
+	local k = Keybind.new(self, flag, config)
+	self:_Add(k.Root, k.Text)
+	return k
+end
+
+function Groupbox:AddColorPicker(flag, config)
+	local c = ColorPicker.new(self, flag, config)
+	self:_Add(c.Root, c.Text)
+	return c
 end
 
 return Groupbox

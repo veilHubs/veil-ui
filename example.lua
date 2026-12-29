@@ -1,4 +1,4 @@
--- example.lua · Veil UI · Fase 3
+-- example.lua · Veil UI · Fase 4
 -- Pega esto como LocalScript junto a la carpeta src/.
 
 local src = script.Parent:WaitForChild("src")
@@ -67,6 +67,15 @@ estado:AddDropdown("Metodo", {
 estado:AddTextBox("ConfigName", {
 	Text = "Nombre de config",
 	Placeholder = "farm-nocturno",
+})
+estado:AddKeybind("Fly", {
+	Text = "Fly",
+	Default = Enum.KeyCode.G,
+	Mode = "Toggle",
+})
+estado:AddColorPicker("ESPColor", {
+	Text = "Color ESP",
+	Default = Color3.fromRGB(200, 242, 90),
 })
 estado:AddButton({
 	Text = "Descargar UI",

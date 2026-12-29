@@ -19,8 +19,10 @@ veil-ui/
 │   └── Elements/
 │       ├── Attach.lua
 │       ├── Button.lua
+│       ├── ColorPicker.lua
 │       ├── Common.lua
 │       ├── Dropdown.lua
+│       ├── Keybind.lua
 │       ├── Slider.lua
 │       ├── TextBox.lua
 │       ├── Text.lua
@@ -47,7 +49,20 @@ grupo:AddTextBox("ConfigName", {
     Text = "Nombre de config",
     Placeholder = "farm-nocturno",
 })
+
+grupo:AddKeybind("Fly", {
+    Text = "Fly",
+    Default = Enum.KeyCode.G,
+    Mode = "Toggle",
+})
+
+grupo:AddColorPicker("ESPColor", {
+    Text = "Color ESP",
+    Default = Color3.fromRGB(200, 242, 90),
+})
 ```
+
+Keybind supports `Toggle`, `Hold` and `Always` modes and lets users bind keyboard or mouse buttons. Escape clears the binding. ColorPicker includes a swatch, hue bar and editable hex value; its saturation/value area is currently visual only.
 
 ## Controles
 
