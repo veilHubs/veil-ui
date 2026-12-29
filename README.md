@@ -151,3 +151,29 @@ killAura.Root.Parent = mainTab.Left
 ## Controles
 
 - **RightShift**: mostrar / ocultar ventana
+
+## Sistema de iconos
+
+Los controles aceptan nombres tipo Lucide, por ejemplo `house`, `zap`, `search`, `gauge` o `settings`. Las librerías pueden registrar assets propios sin cambiar cada llamada:
+
+```lua
+local Icons = require(src.Icons)
+
+Icons.Register({
+    house = "rbxassetid://000000000",
+    ["layout-dashboard"] = {
+        Image = "rbxassetid://000000001",
+    },
+})
+
+-- Assets dentro de una spritesheet
+Icons.Register({
+    search = {
+        Image = "rbxassetid://000000002",
+        RectOffset = Vector2.new(0, 32),
+        RectSize = Vector2.new(32, 32),
+    },
+})
+
+Icons.RegisterAlias("inicio", "house")
+```
