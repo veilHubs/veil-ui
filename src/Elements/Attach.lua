@@ -12,6 +12,7 @@ local TextBox = require(script.Parent.TextBox)
 local Keybind = require(script.Parent.Keybind)
 local ColorPicker = require(script.Parent.ColorPicker)
 local Progress = require(script.Parent.Progress)
+local Dependency = require(script.Parent.Dependency)
 
 function Groupbox:AddButton(config)
 	local b = Button.new(self, config)
@@ -72,6 +73,12 @@ function Groupbox:AddProgress(config)
 	local p = Progress.new(self, config)
 	self:_Add(p.Root, p.Text)
 	return p
+end
+
+function Groupbox:AddDependency(parentToggle, buildFn)
+	local d = Dependency.new(self, parentToggle, buildFn)
+	self:_Add(d.Root, nil, false)
+	return d
 end
 
 return Groupbox

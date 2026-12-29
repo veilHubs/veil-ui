@@ -1,4 +1,4 @@
-# Veil UI - Phase 4
+# Veil UI - Phase 5
 
 Librería UI para Roblox (Luau).
 
@@ -21,10 +21,12 @@ veil-ui/
 │       ├── Button.lua
 │       ├── ColorPicker.lua
 │       ├── Common.lua
+│       ├── Dependency.lua
 │       ├── Dropdown.lua
 │       ├── Keybind.lua
 │       ├── Notification.lua
 │       ├── Progress.lua
+│       ├── Search.lua
 │       ├── Slider.lua
 │       ├── Text.lua
 │       ├── TextBox.lua
@@ -64,11 +66,21 @@ grupo:AddColorPicker("ESPColor", {
 })
 ```
 
-Keybind supports `Toggle`, `Hold` and `Always` modes and lets users bind keyboard or mouse buttons. Escape clears the binding. ColorPicker includes a swatch, hue bar and editable hex value; its saturation/value area is currently visual only.
+Keybind lets users assign a keyboard or mouse button; Escape clears the binding. Its `Mode` option is not wired to an activation callback yet. ColorPicker includes a swatch, hue bar and editable hex value; its saturation/value area is currently visual only.
 
-## Progress y notificaciones
+## Búsqueda, dependencias, progreso y notificaciones
 
 ```lua
+local Search = require(src.Elements.Search)
+Search.Attach(Window)
+win:AddSearch({ Placeholder = "Buscar en este tab..." })
+
+local farmToggle = grupo:AddToggle("AutoFarm", { Text = "Auto Farm", Default = false })
+grupo:AddDependency(farmToggle, function(dep)
+    dep:AddSlider("Distancia", { Text = "Distancia", Min = 5, Max = 50, Default = 18, Suffix = " studs" })
+    dep:AddDropdown("Metodo", { Text = "Método", Values = {"Arriba", "Detrás"}, Default = "Arriba" })
+end)
+
 grupo:AddProgress({ Text = "Nivel 1240 → 1241", Value = 64 })
 
 local Notification = require(src.Elements.Notification)

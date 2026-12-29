@@ -1,4 +1,4 @@
--- example.lua · Veil UI · Fase 4
+-- example.lua · Veil UI · Fase 5
 -- Pega esto como LocalScript junto a la carpeta src/.
 
 local src = script.Parent:WaitForChild("src")
@@ -8,6 +8,8 @@ require(src:WaitForChild("WindowTabs"))(Window)
 require(src:WaitForChild("Elements"):WaitForChild("Attach"))
 local Notification = require(src:WaitForChild("Elements"):WaitForChild("Notification"))
 Notification.Attach(Window)
+local Search = require(src:WaitForChild("Elements"):WaitForChild("Search"))
+Search.Attach(Window)
 
 local win = Window.new({
 	Title = "Veil Hub",
@@ -25,18 +27,22 @@ win:AddTab({ Name = "Visuals", Icon = "eye", Badge = "NEW", Description = "ESP y
 win:AddTab({ Name = "Player", Icon = "user", Description = "Movimiento y servidor" })
 win:AddSection("Sistema")
 win:AddTab({ Name = "Settings", Icon = "settings", Description = "Interfaz y configs" })
+win:AddSearch({ Placeholder = "Buscar en este tab..." })
 
 -- Columna izquierda
 local farm = main:AddTabbox({ Name = "Farm", Icon = "swords", Side = "Left" })
 local nivel = farm:AddTab("Nivel")
-nivel:AddToggle("AutoFarm", {
+local autoFarm = nivel:AddToggle("AutoFarm", {
 	Text = "Auto Farm",
 	Icon = "swords",
 	Default = false,
 	Tooltip = "Ataca a los NPCs de tu nivel.",
 	Callback = function(on) print("AutoFarm", on) end,
 })
-nivel:AddSlider("FarmDistance", { Text = "Distancia", Min = 5, Max = 50, Default = 18, Suffix = " studs" })
+nivel:AddDependency(autoFarm, function(dep)
+	dep:AddSlider("FarmDistance", { Text = "Distancia", Min = 5, Max = 50, Default = 18, Suffix = " studs" })
+	dep:AddDropdown("FarmMethod", { Text = "Método", Values = { "Arriba", "Detrás" }, Default = "Arriba" })
+end)
 nivel:AddDivider("Extras")
 nivel:AddButton({ Text = "Teleport a la isla", Icon = "map-pin", Variant = "Primary", Callback = function() print("teleport") end })
 
