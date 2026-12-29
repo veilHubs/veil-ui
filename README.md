@@ -23,6 +23,7 @@ veil-ui/
 │       ├── Common.lua
 │       ├── Dependency.lua
 │       ├── Dropdown.lua
+│       ├── Image.lua
 │       ├── Keybind.lua
 │       ├── Loader.lua
 │       ├── Module.lua
@@ -33,7 +34,8 @@ veil-ui/
 │       ├── Stat.lua
 │       ├── Text.lua
 │       ├── TextBox.lua
-│       └── Toggle.lua
+│       ├── Toggle.lua
+│       └── Viewport.lua
 └── example.lua
 ```
 
@@ -89,16 +91,37 @@ grupo:AddProgress({ Text = "Nivel 1240 → 1241", Value = 64 })
 local fps = grupo:AddStat({
     Label = "FPS",
     Value = 60,
-    Unit = "",
     Icon = "gauge",
-    History = { 40, 55, 48, 62, 58, 70, 65, 72 },
+    Live = true,
+    Sample = function()
+        return math.floor(1 / game:GetService("RunService").RenderStepped:Wait())
+    end,
 })
-grupo:AddStat({ Label = "Ping", Value = 48, Unit = "ms", Icon = "wifi" })
 fps:Set(72, { 45, 52, 60, 68, 72 })
+
+grupo:AddImage({ Title = "Veil Hub", Image = "rbxassetid://0" })
+grupo:AddBanner({
+    Kicker = "BLOX FRUITS · SEA 3",
+    Title = "Bienvenido de vuelta",
+    Subtitle = "Servidor 12/16",
+    Actions = {
+        { Text = "Jugar", Variant = "Primary", Callback = function() end },
+    },
+})
+grupo:AddViewport({ Character = true })
 
 local Notification = require(src.Elements.Notification)
 Notification.Attach(Window)
-win:Notify({ Title = "Actualización", Content = "Nuevo tab: Visuals", Type = "info", Duration = 4 })
+win:Notify({
+    Title = "Script falló",
+    Content = "No se encontró la isla.",
+    Type = "error",
+    Duration = 6,
+    Actions = {
+        { Text = "Reintentar", Variant = "Primary", Callback = function() end },
+        { Text = "Cerrar" },
+    },
+})
 
 local Loader = require(src.Elements.Loader)
 Loader.Attach(Window)

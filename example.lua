@@ -109,13 +109,31 @@ estado:AddStat({
 	Unit = "",
 	Icon = "gauge",
 	History = { 40, 55, 48, 62, 58, 70, 65, 72 },
+	Live = true,
+	Sample = function()
+		return math.floor(1 / game:GetService("RunService").RenderStepped:Wait())
+	end,
 })
 estado:AddStat({
 	Label = "Ping",
 	Value = 48,
 	Unit = "ms",
 	Icon = "wifi",
+	Live = false,
 })
+estado:AddImage({
+	Title = "Veil Hub",
+	Image = "rbxassetid://0",
+})
+estado:AddBanner({
+	Kicker = "BLOX FRUITS · SEA 3",
+	Title = "Bienvenido de vuelta",
+	Subtitle = "Servidor 12/16",
+	Actions = {
+		{ Text = "Jugar", Variant = "Primary", Callback = function() end },
+	},
+})
+estado:AddViewport({ Character = true })
 estado:AddButton({
 	Text = "Descargar UI",
 	Icon = "log-out",
@@ -125,7 +143,16 @@ estado:AddButton({
 })
 
 win:SelectTab("Main")
-win:Notify({ Title = "Actualización", Content = "Nuevo tab: Visuals", Type = "info", Duration = 4 })
+win:Notify({
+	Title = "Script falló",
+	Content = "No se encontró la isla.",
+	Type = "error",
+	Duration = 6,
+	Actions = {
+		{ Text = "Reintentar", Variant = "Primary", Callback = function() end },
+		{ Text = "Cerrar" },
+	},
+})
 win:ShowLoader({
 	Steps = { "Executor", "Juego", "Config", "UI" },
 	Duration = 2.4,

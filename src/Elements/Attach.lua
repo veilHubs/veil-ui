@@ -14,6 +14,8 @@ local ColorPicker = require(script.Parent.ColorPicker)
 local Progress = require(script.Parent.Progress)
 local Dependency = require(script.Parent.Dependency)
 local Stat = require(script.Parent.Stat)
+local Image = require(script.Parent.Image)
+local Viewport = require(script.Parent.Viewport)
 
 function Groupbox:AddButton(config)
 	local b = Button.new(self, config)
@@ -59,33 +61,51 @@ function Groupbox:AddTextBox(flag, config)
 end
 
 function Groupbox:AddKeybind(flag, config)
-	local k = Keybind.new(self, flag, config)
-	self:_Add(k.Root, k.Text)
-	return k
+	local keybind = Keybind.new(self, flag, config)
+	self:_Add(keybind.Root, keybind.Text)
+	return keybind
 end
 
 function Groupbox:AddColorPicker(flag, config)
-	local c = ColorPicker.new(self, flag, config)
-	self:_Add(c.Root, c.Text)
-	return c
+	local colorPicker = ColorPicker.new(self, flag, config)
+	self:_Add(colorPicker.Root, colorPicker.Text)
+	return colorPicker
 end
 
 function Groupbox:AddProgress(config)
-	local p = Progress.new(self, config)
-	self:_Add(p.Root, p.Text)
-	return p
+	local progress = Progress.new(self, config)
+	self:_Add(progress.Root, progress.Text)
+	return progress
 end
 
 function Groupbox:AddDependency(parentToggle, buildFn)
-	local d = Dependency.new(self, parentToggle, buildFn)
-	self:_Add(d.Root, nil, false)
-	return d
+	local dependency = Dependency.new(self, parentToggle, buildFn)
+	self:_Add(dependency.Root, nil, false)
+	return dependency
 end
 
 function Groupbox:AddStat(config)
-	local s = Stat.new(self, config)
-	self:_Add(s.Root, s.Label)
-	return s
+	local stat = Stat.new(self, config)
+	self:_Add(stat.Root, stat.Label)
+	return stat
+end
+
+function Groupbox:AddImage(config)
+	local image = Image.new(self, config)
+	self:_Add(image.Root, config and config.Title)
+	return image
+end
+
+function Groupbox:AddBanner(config)
+	local banner = Image.Banner(self, config)
+	self:_Add(banner.Root, config and config.Title)
+	return banner
+end
+
+function Groupbox:AddViewport(config)
+	local viewport = Viewport.new(self, config)
+	self:_Add(viewport.Root, "Viewport")
+	return viewport
 end
 
 return Groupbox
