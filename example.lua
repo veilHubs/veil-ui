@@ -6,6 +6,8 @@ local Theme = require(src:WaitForChild("Theme"))
 local Window = require(src:WaitForChild("Window"))
 require(src:WaitForChild("WindowTabs"))(Window)
 require(src:WaitForChild("Elements"):WaitForChild("Attach"))
+local Notification = require(src:WaitForChild("Elements"):WaitForChild("Notification"))
+Notification.Attach(Window)
 
 local win = Window.new({
 	Title = "Veil Hub",
@@ -77,6 +79,7 @@ estado:AddColorPicker("ESPColor", {
 	Text = "Color ESP",
 	Default = Color3.fromRGB(200, 242, 90),
 })
+estado:AddProgress({ Text = "Nivel 1240 → 1241", Value = 64 })
 estado:AddButton({
 	Text = "Descargar UI",
 	Icon = "log-out",
@@ -86,6 +89,7 @@ estado:AddButton({
 })
 
 win:SelectTab("Main")
+win:Notify({ Title = "Actualización", Content = "Nuevo tab: Visuals", Type = "info", Duration = 4 })
 
 -- Cambio de tema de prueba
 task.spawn(function()

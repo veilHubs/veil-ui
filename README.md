@@ -23,9 +23,11 @@ veil-ui/
 │       ├── Common.lua
 │       ├── Dropdown.lua
 │       ├── Keybind.lua
+│       ├── Notification.lua
+│       ├── Progress.lua
 │       ├── Slider.lua
-│       ├── TextBox.lua
 │       ├── Text.lua
+│       ├── TextBox.lua
 │       └── Toggle.lua
 └── example.lua
 ```
@@ -63,6 +65,16 @@ grupo:AddColorPicker("ESPColor", {
 ```
 
 Keybind supports `Toggle`, `Hold` and `Always` modes and lets users bind keyboard or mouse buttons. Escape clears the binding. ColorPicker includes a swatch, hue bar and editable hex value; its saturation/value area is currently visual only.
+
+## Progress y notificaciones
+
+```lua
+grupo:AddProgress({ Text = "Nivel 1240 → 1241", Value = 64 })
+
+local Notification = require(src.Elements.Notification)
+Notification.Attach(Window)
+win:Notify({ Title = "Actualización", Content = "Nuevo tab: Visuals", Type = "info", Duration = 4 })
+```
 
 ## Controles
 
