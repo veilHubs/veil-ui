@@ -25,6 +25,9 @@ function Dropdown.new(groupbox, flag, config)
 	self._window = window
 	self._open = false
 	self._search = ""
+	self._positionConnections = {}
+	self._outsideConnection = nil
+	self._visibilityConnections = {}
 
 	-- Default value
 	if self.Multi then
@@ -95,30 +98,50 @@ function Dropdown.new(groupbox, flag, config)
 	Theme:Bind(chevron, "TextColor3", "Muted")
 	self.Chevron = chevron
 
-	-- List container (hidden by default)
-	self.List = Util.Create("Frame", {
-		LayoutOrder = 3,
-		Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
+	-- Floating list, parented to the window so the page scroll does not clip it.
+	self.List = Util.Create("ScrollingFrame", {
+		Name = "DropdownPopup",
+		Parent = window.Main,
+		Position = UDim2.fromOffset(0, 0),
+		Size = UDim2.fromOffset(160, 0),
+		BackgroundColor3 = Theme:Get("Element"),
+		BorderSizePixel = 0,
 		Visible = false,
-		Parent = root,
+		ClipsDescendants = true,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		ScrollBarThickness = 4,
+		ScrollBarImageColor3 = Theme:Get("Stroke2"),
+		Active = true,
+		ZIndex = 50,
 	}, {
+		Common.Corner(6),
+		Common.Stroke(nil, "Stroke"),
+		Util.Create("UIPadding", {
+			PaddingTop = UDim.new(0, 5),
+			PaddingBottom = UDim.new(0, 5),
+			PaddingLeft = UDim.new(0, 5),
+			PaddingRight = UDim.new(0, 5),
+		}),
 		Util.Create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }),
 	})
+	Theme:Bind(self.List, "BackgroundColor3", "Element")
+	Theme:Bind(self.List, "ScrollBarImageColor3", "Stroke2")
 
 	-- Search (only if many options)
 	self.SearchBox = nil
 	if #self.Values > 5 then
 		self.SearchBox = Util.Create("TextBox", {
 			LayoutOrder = 1,
-			Size = UDim2.new(1, 0, 0, 26),
+			Size = UDim2.new(1, -4, 0, 26),
 			BackgroundTransparency = 0,
 			ClearTextOnFocus = false,
 			FontFace = Paint.Font.Regular,
 			TextSize = 11,
 			PlaceholderText = "Buscar...",
 			Text = "",
+			ZIndex = 51,
 			Parent = self.List,
 		}, {
 			Common.Corner(4),
@@ -143,17 +166,23 @@ function Dropdown.new(groupbox, flag, config)
 		self:ToggleOpen()
 	end)
 
-	-- Close on click outside (simple)
-	UserInputService.InputBegan:Connect(function(input)
-		if not self._open then return end
-		if input.UserInputType == Enum.UserInputType.MouseButton1 then
-			local abs = self.Root.AbsolutePosition
-			local size = self.Root.AbsoluteSize
-			local pos = input.Position
-			if pos.X < abs.X or pos.X > abs.X + size.X or pos.Y < abs.Y or pos.Y > abs.Y + size.Y then
-				self:SetOpen(false)
-			end
+	local function closeWhenHidden(gui)
+		table.insert(self._visibilityConnections, gui:GetPropertyChangedSignal("Visible"):Connect(function()
+			if not gui.Visible then self:SetOpen(false) end
+		end))
+	end
+	closeWhenHidden(window.Main)
+	closeWhenHidden(window.Content)
+	if groupbox.Tab.Page then
+		closeWhenHidden(groupbox.Tab.Page)
+	end
+
+	self.Root.Destroying:Connect(function()
+		self:SetOpen(false)
+		for _, connection in ipairs(self._visibilityConnections) do
+			if connection.Connected then connection:Disconnect() end
 		end
+		table.clear(self._visibilityConnections)
 	end)
 
 	Paint.OnTheme(function()
@@ -166,6 +195,7 @@ function Dropdown.new(groupbox, flag, config)
 		window.Flags = window.Flags or {}
 		window.Flags[flag] = self.Value
 	end
+	window:RegisterControl(self)
 
 	return self
 end
@@ -189,9 +219,11 @@ function Dropdown:_rebuildList()
 	end
 
 	local order = self.SearchBox and 2 or 1
+	local optionCount = 0
 	for i, raw in ipairs(self.Values) do
 		local val = typeof(raw) == "table" and raw.v or raw
 		local meta = typeof(raw) == "table" and raw.meta or nil
+		local iconName = typeof(raw) == "table" and (raw.icon or raw.Icon) or nil
 		local display = tostring(val)
 
 		if self._search ~= "" and not string.find(string.lower(display), self._search, 1, true) then
@@ -200,22 +232,41 @@ function Dropdown:_rebuildList()
 
 		local btn = Util.Create("TextButton", {
 			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 26),
+			Size = UDim2.new(1, -4, 0, 26),
 			BackgroundTransparency = 1,
 			AutoButtonColor = false,
 			Text = "",
+			ZIndex = 51,
 			Parent = self.List,
 		})
 		order += 1
+		optionCount += 1
+
+		local textOffset = 10
+		if iconName and Icons.Get(iconName) then
+			local iconHolder = Util.Create("Frame", {
+				Position = UDim2.fromOffset(8, 6),
+				Size = UDim2.fromOffset(14, 14),
+				BackgroundTransparency = 1,
+				ZIndex = 52,
+				Parent = btn,
+			})
+			local icon, colorProperty = Icons.Create(iconHolder, iconName, display, 13)
+			icon.ZIndex = 53
+			Theme:Bind(icon, colorProperty, "Muted")
+			textOffset = 28
+		end
 
 		local lbl = Util.Create("TextLabel", {
 			BackgroundTransparency = 1,
-			Position = UDim2.fromOffset(10, 0),
-			Size = UDim2.new(1, -30, 1, 0),
+			Position = UDim2.fromOffset(textOffset, 0),
+			Size = UDim2.new(1, -textOffset - 30, 1, 0),
 			FontFace = Paint.Font.Regular,
 			TextSize = 12,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			Text = display,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			ZIndex = 52,
 			Parent = btn,
 		})
 		Theme:Bind(lbl, "TextColor3", "Text")
@@ -230,6 +281,7 @@ function Dropdown:_rebuildList()
 				TextSize = 10,
 				TextXAlignment = Enum.TextXAlignment.Right,
 				Text = meta,
+				ZIndex = 52,
 				Parent = btn,
 			})
 			Theme:Bind(m, "TextColor3", "Dim")
@@ -243,6 +295,7 @@ function Dropdown:_rebuildList()
 			FontFace = Paint.Font.Bold,
 			TextSize = 12,
 			Text = self:_isSelected(val) and "✓" or "",
+			ZIndex = 52,
 			Parent = btn,
 		})
 		Theme:Bind(check, "TextColor3", "Accent")
@@ -258,6 +311,28 @@ function Dropdown:_rebuildList()
 		btn.Activated:Connect(function()
 			self:_select(val)
 		end)
+	end
+
+	if optionCount == 0 then
+		Util.Create("TextLabel", {
+			LayoutOrder = order,
+			Size = UDim2.new(1, -4, 0, 26),
+			BackgroundTransparency = 1,
+			FontFace = Paint.Font.Regular,
+			Text = self._search ~= "" and "Sin resultados" or "Sin opciones",
+			TextColor3 = Theme:Get("Dim"),
+			TextSize = 11,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			ZIndex = 51,
+			Parent = self.List,
+		})
+	end
+
+	local searchHeight = self.SearchBox and 28 or 0
+	local visibleRows = math.max(optionCount, 1)
+	self._popupHeight = math.clamp(searchHeight + visibleRows * 28 + 12, 42, 156)
+	if self._open then
+		self:_positionList()
 	end
 end
 
@@ -314,10 +389,97 @@ function Dropdown:_notify()
 end
 
 function Dropdown:SetOpen(open)
+	open = open == true
+	if self._open == open then
+		if open then self:_positionList() end
+		return
+	end
+
 	self._open = open
-	self.List.Visible = open
+	if open then
+		local window = self._window
+		if window._openDropdown and window._openDropdown ~= self then
+			window._openDropdown:SetOpen(false)
+		end
+		window._openDropdown = self
+		self.List.Visible = true
+		self.List.CanvasPosition = Vector2.zero
+		self:_positionList()
+		self:_watchPosition()
+		self._outsideConnection = UserInputService.InputBegan:Connect(function(input)
+			if not self._open then return end
+			local inputType = input.UserInputType
+			if inputType ~= Enum.UserInputType.MouseButton1 and inputType ~= Enum.UserInputType.Touch then return end
+			if not self:_containsPoint(self.Field, input.Position)
+				and not self:_containsPoint(self.List, input.Position) then
+				self:SetOpen(false)
+			end
+		end)
+	else
+		self.List.Visible = false
+		self:_clearPositionWatch()
+		if self._outsideConnection then
+			self._outsideConnection:Disconnect()
+			self._outsideConnection = nil
+		end
+		if self._window._openDropdown == self then
+			self._window._openDropdown = nil
+		end
+	end
 	self.FieldStroke.Color = open and Paint.C("Accent") or Paint.C("Stroke")
-	self.Chevron.Rotation = open and 180 or 0
+	Util.Tween(self.Chevron, { Rotation = open and 180 or 0 })
+end
+
+function Dropdown:_containsPoint(gui, point)
+	local position = gui.AbsolutePosition
+	local size = gui.AbsoluteSize
+	return point.X >= position.X and point.X <= position.X + size.X
+		and point.Y >= position.Y and point.Y <= position.Y + size.Y
+end
+
+function Dropdown:_positionList()
+	local window = self._window
+	local main = window.Main
+	local scale = window.Scale and window.Scale.Scale or 1
+	local mainPosition = main.AbsolutePosition
+	local mainSize = main.AbsoluteSize
+	local fieldPosition = self.Field.AbsolutePosition
+	local fieldSize = self.Field.AbsoluteSize
+	local width = math.min(fieldSize.X / scale, mainSize.X / scale - 8)
+	local popupHeight = self._popupHeight or 42
+	local x = math.clamp((fieldPosition.X - mainPosition.X) / scale, 4, mainSize.X / scale - width - 4)
+	local y = (fieldPosition.Y + fieldSize.Y - mainPosition.Y) / scale + 2
+	local usableBottom = mainSize.Y / scale - 26
+	if y + popupHeight > usableBottom then
+		y = math.max(4, (fieldPosition.Y - mainPosition.Y) / scale - popupHeight - 2)
+	end
+	self.List.Position = UDim2.fromOffset(x, y)
+	self.List.Size = UDim2.fromOffset(width, popupHeight)
+end
+
+function Dropdown:_watchPosition()
+	self:_clearPositionWatch()
+	local function update()
+		if self._open then self:_positionList() end
+	end
+	local window = self._window
+	local signals = {
+		self.Field:GetPropertyChangedSignal("AbsolutePosition"),
+		self.Field:GetPropertyChangedSignal("AbsoluteSize"),
+		window.Main:GetPropertyChangedSignal("AbsolutePosition"),
+		window.Main:GetPropertyChangedSignal("AbsoluteSize"),
+		window.Scale:GetPropertyChangedSignal("Scale"),
+	}
+	for _, signal in ipairs(signals) do
+		table.insert(self._positionConnections, signal:Connect(update))
+	end
+end
+
+function Dropdown:_clearPositionWatch()
+	for _, connection in ipairs(self._positionConnections) do
+		if connection.Connected then connection:Disconnect() end
+	end
+	table.clear(self._positionConnections)
 end
 
 function Dropdown:ToggleOpen()
@@ -341,6 +503,7 @@ end
 
 function Dropdown:SetVisible(v)
 	self.Root.Visible = v
+	if not v then self:SetOpen(false) end
 end
 
 return Dropdown

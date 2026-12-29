@@ -6,25 +6,12 @@ local Util = require(script.Parent.Util)
 
 local Paint = {}
 
-Theme.__veilListeners = Theme.__veilListeners or {}
-if not Theme.__veilHooked then
-	Theme.__veilHooked = true
-	local original = Theme.SetTheme
-	Theme.SetTheme = function(self, name, ...)
-		local result = original(self, name, ...)
-		for _, fn in ipairs(Theme.__veilListeners) do
-			task.spawn(fn)
-		end
-		return result
-	end
-end
-
 function Paint.C(key)
 	return Theme:Get(key)
 end
 
 function Paint.OnTheme(fn)
-	table.insert(Theme.__veilListeners, fn)
+	return Theme:OnChanged(fn)
 end
 
 function Paint.Set(object, props, animate)

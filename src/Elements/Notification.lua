@@ -52,6 +52,8 @@ function Notification.new(window, config)
 	self.Window = window
 	self._closed = false
 	self._token = {}
+	window._notifications = window._notifications or {}
+	window._notificationOrder = (window._notificationOrder or 0) + 1
 
 	local info = TYPES[self.Type] or TYPES.info
 	local accent = Paint.C(info.color)
@@ -76,6 +78,7 @@ function Notification.new(window, config)
 
 	local toast = Util.Create("Frame", {
 		Name = "Toast",
+		LayoutOrder = window._notificationOrder,
 		Size = UDim2.fromOffset(300, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BorderSizePixel = 0,
@@ -88,6 +91,10 @@ function Notification.new(window, config)
 	Theme:Bind(toast, "BackgroundColor3", "Window")
 	Common.Stroke(toast, "Stroke")
 	self.Root = toast
+	table.insert(window._notifications, self)
+	while #window._notifications > 5 do
+		window._notifications[1]:Close()
+	end
 
 	local body = Util.Create("Frame", {
 		LayoutOrder = 1,
@@ -269,6 +276,15 @@ function Notification:Close()
 	if self._closed then return end
 	self._closed = true
 	self._token = nil
+	local notifications = self.Window and self.Window._notifications
+	if notifications then
+		for index, notification in ipairs(notifications) do
+			if notification == self then
+				table.remove(notifications, index)
+				break
+			end
+		end
+	end
 	local toast = self.Root
 	if not toast or not toast.Parent then return end
 	fadeOut(toast)

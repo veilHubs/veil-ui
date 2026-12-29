@@ -1,7 +1,6 @@
 -- Elements/Keybind.lua · Veil UI · Fase 4
 -- Chip de tecla. Modos: Toggle / Hold / Always. Listening con "..."
 
-local UserInputService = game:GetService("UserInputService")
 local Theme = require(script.Parent.Parent.Theme)
 local Util = require(script.Parent.Parent.Util)
 local Paint = require(script.Parent.Parent.Paint)
@@ -46,11 +45,15 @@ function Keybind.new(groupbox, flag, config)
 
 	self.Flag = flag
 	self.Text = config.Text or flag or "Keybind"
-	self.Mode = config.Mode or "Toggle" -- Toggle / Hold / Always
+	self.Mode = config.Mode or "Toggle"
+	if self.Mode ~= "Toggle" and self.Mode ~= "Hold" and self.Mode ~= "Always" then
+		error("Keybind Mode must be Toggle, Hold, or Always")
+	end
 	self.Callback = config.Callback
 	self._handlers = {}
 	self._window = window
 	self._listening = false
+	self.Active = false
 	self.Value = config.Default or Enum.KeyCode.Unknown
 
 	local root = Util.Create("Frame", {
@@ -102,36 +105,18 @@ function Keybind.new(groupbox, flag, config)
 		self:_startListening()
 	end)
 
-	-- Global input for listening
-	UserInputService.InputBegan:Connect(function(input, processed)
-		if not self._listening then return end
-		if processed then return end
-
-		if input.UserInputType == Enum.UserInputType.Keyboard then
-			if input.KeyCode == Enum.KeyCode.Escape then
-				self:Set(Enum.KeyCode.Unknown)
-			else
-				self:Set(input.KeyCode)
-			end
-			self:_stopListening()
-		elseif input.UserInputType == Enum.UserInputType.MouseButton1
-			or input.UserInputType == Enum.UserInputType.MouseButton2
-			or input.UserInputType == Enum.UserInputType.MouseButton3 then
-			self:Set(input.KeyCode)
-			self:_stopListening()
-		end
-	end)
-
-	Paint.OnTheme(function()
+	window:Track(Paint.OnTheme(function()
 		if self.Root and self.Root.Parent then
 			self:_refreshChip()
 		end
-	end)
+	end))
 
 	if flag then
 		window.Flags = window.Flags or {}
 		window.Flags[flag] = self.Value
 	end
+	window:RegisterControl(self)
+	window:RegisterKeybind(self)
 
 	return self
 end
@@ -140,10 +125,14 @@ function Keybind:_startListening()
 	self._listening = true
 	self.ChipLabel.Text = "..."
 	self.ChipStroke.Color = Paint.C("Accent")
+	self._window:BeginKeybindCapture(self)
 end
 
 function Keybind:_stopListening()
 	self._listening = false
+	if self._window._capturingKeybind == self then
+		self._window._capturingKeybind = nil
+	end
 	self:_refreshChip()
 end
 
@@ -153,7 +142,12 @@ function Keybind:_refreshChip()
 end
 
 function Keybind:Set(kc)
-	self.Value = kc or Enum.KeyCode.Unknown
+	kc = kc or Enum.KeyCode.Unknown
+	if kc == self.Value then return end
+	if self.Mode == "Hold" then
+		self:_setActive(false)
+	end
+	self.Value = kc
 	self:_refreshChip()
 	self:_notify()
 end
@@ -164,11 +158,37 @@ function Keybind:_notify()
 		w.Flags = w.Flags or {}
 		w.Flags[self.Flag] = self.Value
 	end
-	if self.Callback then
-		task.spawn(self.Callback, self.Value)
-	end
 	for _, fn in ipairs(self._handlers) do
 		task.spawn(fn, self.Value)
+	end
+	if w._refreshKeybindList then
+		w:_refreshKeybindList()
+	end
+end
+
+function Keybind:_setActive(active)
+	active = active == true
+	if active == self.Active then return end
+	self.Active = active
+	if self.Callback then
+		task.spawn(self.Callback, active)
+	end
+	if self._window._refreshKeybindList then
+		self._window:_refreshKeybindList()
+	end
+end
+
+function Keybind:_keyPressed()
+	if self.Mode == "Toggle" then
+		self:_setActive(not self.Active)
+	elseif self.Mode == "Hold" then
+		self:_setActive(true)
+	end
+end
+
+function Keybind:_keyReleased()
+	if self.Mode == "Hold" then
+		self:_setActive(false)
 	end
 end
 

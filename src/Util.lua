@@ -61,27 +61,37 @@ end
 function Util.MakeDraggable(frame, dragHandle)
 	dragHandle = dragHandle or frame
 	local dragging, dragStart, startPos
+	local connections = {}
 
-	dragHandle.InputBegan:Connect(function(input)
+	table.insert(connections, dragHandle.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = true
 			dragStart = input.Position
 			startPos = frame.Position
 		end
-	end)
+	end))
 
-	UserInputService.InputChanged:Connect(function(input)
+	table.insert(connections, UserInputService.InputChanged:Connect(function(input)
 		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
 			local delta = input.Position - dragStart
 			frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
 		end
-	end)
+	end))
 
-	UserInputService.InputEnded:Connect(function(input)
+	table.insert(connections, UserInputService.InputEnded:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = false
 		end
-	end)
+	end))
+
+	return function()
+		for _, connection in ipairs(connections) do
+			if connection.Connected then
+				connection:Disconnect()
+			end
+		end
+		table.clear(connections)
+	end
 end
 
 return Util

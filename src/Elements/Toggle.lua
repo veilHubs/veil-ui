@@ -162,6 +162,7 @@ function Toggle.new(groupbox, flag, config)
 		window.Flags = window.Flags or {}
 		window.Flags[flag] = self.Value
 	end
+	window:RegisterControl(self)
 
 	return self
 end

@@ -17,16 +17,17 @@ function Search.new(window, config)
 	self.Window = window
 	self.Query = ""
 
-	local parent = window.ContentHeader or window.TopBar
+	local parent = window.TopBar or window.ContentHeader
 	if not parent then return self end
 
 	local bar = Util.Create("Frame", {
 		Name = "SearchBar",
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -14, 0.5, 0),
+		Position = UDim2.new(1, -78, 0.5, 0),
 		Size = UDim2.fromOffset(190, 28),
 		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
+		ZIndex = 3,
 		Parent = parent,
 	}, { Common.Corner(6) })
 	Theme:Bind(bar, "BackgroundColor3", "Element")
@@ -37,20 +38,23 @@ function Search.new(window, config)
 		Size = UDim2.fromOffset(14, 14),
 		Position = UDim2.fromOffset(8, 7),
 		BackgroundTransparency = 1,
+		ZIndex = 4,
 		Parent = bar,
 	})
 	local icon, iconColorProperty = Icons.Create(iconHolder, "search", "?", 14)
+	icon.ZIndex = 5
 	Theme:Bind(icon, iconColorProperty, "Dim")
 
 	self.Input = Util.Create("TextBox", {
 		Position = UDim2.fromOffset(26, 0),
-		Size = UDim2.new(1, -56, 1, 0),
+		Size = UDim2.new(1, -62, 1, 0),
 		BackgroundTransparency = 1,
 		ClearTextOnFocus = false,
 		FontFace = Paint.Font.Regular,
 		TextSize = 12,
 		PlaceholderText = config.Placeholder or "Buscar...",
 		Text = "",
+		ZIndex = 4,
 		Parent = bar,
 	})
 	Theme:Bind(self.Input, "TextColor3", "Text")
@@ -64,6 +68,7 @@ function Search.new(window, config)
 		FontFace = Paint.Font.Mono,
 		TextSize = 9,
 		Text = "Ctrl K",
+		ZIndex = 4,
 		Parent = bar,
 	}, { Common.Corner(3) })
 	Theme:Bind(shortcut, "TextColor3", "Dim")
@@ -82,20 +87,20 @@ function Search.new(window, config)
 	end)
 
 	if config.Shortcut ~= false then
-		UserInputService.InputBegan:Connect(function(input, processed)
+		window:Track(UserInputService.InputBegan:Connect(function(input, processed)
 			if processed or input.KeyCode ~= Enum.KeyCode.K then return end
 			if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl)
 				or UserInputService:IsKeyDown(Enum.KeyCode.RightControl) then
 				self.Input:CaptureFocus()
 			end
-		end)
+		end))
 	end
 
-	Paint.OnTheme(function()
+	window:Track(Paint.OnTheme(function()
 		if self.Root and self.Root.Parent then
 			self.Stroke.Color = self.Input:IsFocused() and Paint.C("Accent") or Paint.C("Stroke")
 		end
-	end)
+	end))
 
 	return self
 end

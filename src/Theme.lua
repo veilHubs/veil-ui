@@ -43,7 +43,8 @@ Theme.Base = {
 }
 
 Theme.Current = "Veil"
-Theme.Registry = {}
+Theme.Registry = setmetatable({}, { __mode = "k" })
+Theme.Listeners = {}
 
 function Theme:Get(key)
 	if Theme.Themes[Theme.Current] and Theme.Themes[Theme.Current][key] then
@@ -62,11 +63,31 @@ end
 
 function Theme:SetTheme(name)
 	if not Theme.Themes[name] then return end
+	if Theme.Current == name then return end
 	Theme.Current = name
 	for object, binds in pairs(Theme.Registry) do
 		if object and object.Parent then
 			for _, bind in ipairs(binds) do
 				object[bind.property] = Theme:Get(bind.key)
+			end
+		end
+	end
+	for _, listener in ipairs(Theme.Listeners) do
+		listener(name)
+	end
+end
+
+function Theme:OnChanged(callback)
+	assert(type(callback) == "function", "Theme:OnChanged expects a function")
+	table.insert(Theme.Listeners, callback)
+	local connected = true
+	return function()
+		if not connected then return end
+		connected = false
+		for index, listener in ipairs(Theme.Listeners) do
+			if listener == callback then
+				table.remove(Theme.Listeners, index)
+				break
 			end
 		end
 	end

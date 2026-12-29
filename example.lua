@@ -1,20 +1,7 @@
--- example.lua · Veil UI · Fase 5
--- Pega esto como LocalScript junto a la carpeta src/.
+-- Run this LocalScript from an executor that supports loadstring and game:HttpGet.
+local Veil = loadstring(game:HttpGet("https://raw.githubusercontent.com/veilHubs/veil-ui/main/veil.lua"))()
 
-local src = script.Parent:WaitForChild("src")
-local Theme = require(src:WaitForChild("Theme"))
-local Window = require(src:WaitForChild("Window"))
-require(src:WaitForChild("WindowTabs"))(Window)
-require(src:WaitForChild("Elements"):WaitForChild("Attach"))
-local Notification = require(src:WaitForChild("Elements"):WaitForChild("Notification"))
-Notification.Attach(Window)
-local Search = require(src:WaitForChild("Elements"):WaitForChild("Search"))
-Search.Attach(Window)
-local Loader = require(src:WaitForChild("Elements"):WaitForChild("Loader"))
-Loader.Attach(Window)
-local Module = require(src:WaitForChild("Elements"):WaitForChild("Module"))
-
-local win = Window.new({
+local win = Veil:CreateWindow({
 	Title = "Veil Hub",
 	SubTitle = "Blox Fruits · Premium",
 	Size = UDim2.fromOffset(760, 500),
@@ -31,6 +18,7 @@ win:AddTab({ Name = "Player", Icon = "user", Description = "Movimiento y servido
 win:AddSection("Sistema")
 win:AddTab({ Name = "Settings", Icon = "settings", Description = "Interfaz y configs" })
 win:AddSearch({ Placeholder = "Buscar en este tab..." })
+win:SetKeybindListVisible(true)
 
 -- Columna izquierda
 local farm = main:AddTabbox({ Name = "Farm", Icon = "swords", Side = "Left" })
@@ -56,7 +44,7 @@ local frutas = farm:AddTab("Frutas")
 frutas:AddToggle("Fruits", { Text = "Recolectar frutas", Icon = "apple", Default = true })
 frutas:AddDivider("Frutas")
 
-local killAura = Module.new(main, "KillAura", {
+local killAura = Veil.Module.new(main, "KillAura", {
 	Title = "Kill Aura",
 	Description = "Golpea a todo enemigo en tu rango.",
 	Icon = "zap",
@@ -97,6 +85,7 @@ estado:AddKeybind("Fly", {
 	Text = "Fly",
 	Default = Enum.KeyCode.G,
 	Mode = "Toggle",
+	Callback = function(on) print("Fly", on) end,
 })
 estado:AddColorPicker("ESPColor", {
 	Text = "Color ESP",
@@ -160,11 +149,3 @@ win:ShowLoader({
 		print("Loader terminado")
 	end,
 })
-
--- Cambio de tema de prueba
-task.spawn(function()
-	for _, name in ipairs({ "Ember", "Ocean", "Sakura", "Veil" }) do
-		task.wait(3)
-		Theme:SetTheme(name)
-	end
-end)

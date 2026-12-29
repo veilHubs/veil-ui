@@ -1,179 +1,65 @@
-# Veil UI - Phase 5
+# Veil UI
 
-Librería UI para Roblox (Luau).
+Veil UI is a Roblox Luau interface library distributed as one standalone file. The repository keeps its source modules under `src/`; the generated `veil.lua` contains the complete library and does not use Roblox `ModuleScript` instances or `script.Parent` imports.
 
-## Estructura
-
-```
-veil-ui/
-├── src/
-│   ├── Groupbox.lua
-│   ├── Icons.lua
-│   ├── Paint.lua
-│   ├── Tab.lua
-│   ├── Tabbox.lua
-│   ├── Theme.lua
-│   ├── Util.lua
-│   ├── Window.lua
-│   ├── WindowTabs.lua
-│   └── Elements/
-│       ├── Attach.lua
-│       ├── Button.lua
-│       ├── ColorPicker.lua
-│       ├── Common.lua
-│       ├── Dependency.lua
-│       ├── Dropdown.lua
-│       ├── Image.lua
-│       ├── Keybind.lua
-│       ├── Loader.lua
-│       ├── Module.lua
-│       ├── Notification.lua
-│       ├── Progress.lua
-│       ├── Search.lua
-│       ├── Slider.lua
-│       ├── Stat.lua
-│       ├── Text.lua
-│       ├── TextBox.lua
-│       ├── Toggle.lua
-│       └── Viewport.lua
-└── example.lua
-```
-
-## Cómo probar en Studio
-
-1. Crea una carpeta `src` en ReplicatedStorage y copia dentro los módulos de `src/`, incluyendo la subcarpeta `Elements/`.
-2. Pon `example.lua` como LocalScript junto a la carpeta `src`.
-3. El ejemplo carga `src/Theme`, `src/Window`, `src/WindowTabs` y `src/Elements/Attach`; `Attach` extiende `Groupbox` con los controles.
-
-## Dropdown y TextBox
+## Quick start
 
 ```lua
-grupo:AddDropdown("Metodo", {
-    Text = "Método",
-    Values = {"Arriba", "Detrás", "Abajo"},
-    Default = "Arriba",
-})
+local Veil = loadstring(game:HttpGet("https://raw.githubusercontent.com/veilHubs/veil-ui/main/veil.lua"))()
+local win = Veil:CreateWindow({ Title = "Veil Hub" })
 
-grupo:AddTextBox("ConfigName", {
-    Text = "Nombre de config",
-    Placeholder = "farm-nocturno",
-})
+local tab = win:AddTab({ Name = "Main", Icon = "house" })
+local group = tab:AddGroupbox({ Name = "Settings", Side = "Left" })
 
-grupo:AddKeybind("Fly", {
-    Text = "Fly",
-    Default = Enum.KeyCode.G,
-    Mode = "Toggle",
+group:AddToggle("Enabled", { Text = "Enabled", Default = false })
+group:AddSlider("Distance", { Text = "Distance", Min = 5, Max = 50, Default = 18 })
+group:AddDropdown("Method", {
+    Text = "Method",
+    Values = { "Above", "Behind", "Below" },
+    Default = "Above",
 })
-
-grupo:AddColorPicker("ESPColor", {
-    Text = "Color ESP",
+group:AddKeybind("Fly", { Text = "Fly", Default = Enum.KeyCode.G, Mode = "Toggle" })
+group:AddColorPicker("ESPColor", {
+    Text = "ESP color",
     Default = Color3.fromRGB(200, 242, 90),
 })
+
+win:Notify({ Title = "Veil UI", Content = "Loaded", Type = "success" })
 ```
 
-Keybind lets users assign a keyboard or mouse button; Escape clears the binding. Its `Mode` option is not wired to an activation callback yet. ColorPicker includes a swatch, hue bar and editable hex value; its saturation/value area is currently visual only.
+Run the loadstring from a client environment that supports `loadstring` and `game:HttpGet`. In Roblox Studio, use the source modules or place `veil.lua` in a ModuleScript and require it; Roblox Studio does not provide executor filesystem APIs.
 
-## Búsqueda, dependencias, progreso, estadísticas, notificaciones y loader
+## API
+
+`Veil:CreateWindow(config)` returns a window supporting `AddSection`, `AddTab`, `AddSearch`, `Notify`, `ShowLoader`, `SetTheme`, `SetVisible`, `SetMinimized`, `SetKeybindListVisible`, `SaveConfig`, `LoadConfig`, and `Destroy`.
+
+Tabs support `AddGroupbox` and `AddTabbox`. Groupboxes support `AddButton`, `AddToggle`, `AddSlider`, `AddLabel`, `AddParagraph`, `AddDropdown`, `AddTextBox`, `AddKeybind`, `AddColorPicker`, `AddProgress`, `AddDependency`, `AddStat`, `AddImage`, `AddBanner`, and `AddViewport`. Controls expose their existing `Get`, `Set`, and `OnChanged` methods where applicable.
+
+The optional keybind list can be enabled with `win:SetKeybindListVisible(true)`. Keybind modes are `Toggle`, `Hold`, and `Always`; callbacks receive a boolean active state. The search bar filters elements in the active tab. Themes included are `Veil`, `Ember`, `Ocean`, and `Sakura`.
+
+## Config persistence
+
+Config persistence is optional and uses executor filesystem functions. It saves only control values as JSON in `VeilUI/configs/<name>.json`; config names may contain letters, numbers, underscores, and hyphens.
 
 ```lua
-local Search = require(src.Elements.Search)
-Search.Attach(Window)
-win:AddSearch({ Placeholder = "Buscar en este tab..." })
-
-local farmToggle = grupo:AddToggle("AutoFarm", { Text = "Auto Farm", Default = false })
-grupo:AddDependency(farmToggle, function(dep)
-    dep:AddSlider("Distancia", { Text = "Distancia", Min = 5, Max = 50, Default = 18, Suffix = " studs" })
-    dep:AddDropdown("Metodo", { Text = "Método", Values = {"Arriba", "Detrás"}, Default = "Arriba" })
-end)
-
-grupo:AddProgress({ Text = "Nivel 1240 → 1241", Value = 64 })
-
-local fps = grupo:AddStat({
-    Label = "FPS",
-    Value = 60,
-    Icon = "gauge",
-    Live = true,
-    Sample = function()
-        return math.floor(1 / game:GetService("RunService").RenderStepped:Wait())
-    end,
-})
-fps:Set(72, { 45, 52, 60, 68, 72 })
-
-grupo:AddImage({ Title = "Veil Hub", Image = "rbxassetid://0" })
-grupo:AddBanner({
-    Kicker = "BLOX FRUITS · SEA 3",
-    Title = "Bienvenido de vuelta",
-    Subtitle = "Servidor 12/16",
-    Actions = {
-        { Text = "Jugar", Variant = "Primary", Callback = function() end },
-    },
-})
-grupo:AddViewport({ Character = true })
-
-local Notification = require(src.Elements.Notification)
-Notification.Attach(Window)
-win:Notify({
-    Title = "Script falló",
-    Content = "No se encontró la isla.",
-    Type = "error",
-    Duration = 6,
-    Actions = {
-        { Text = "Reintentar", Variant = "Primary", Callback = function() end },
-        { Text = "Cerrar" },
-    },
-})
-
-local Loader = require(src.Elements.Loader)
-Loader.Attach(Window)
-win:ShowLoader({
-    Steps = { "Executor", "Juego", "Config", "UI" },
-    Duration = 2.4,
-    OnFinish = function()
-        print("Loader terminado")
-    end,
-})
-
-local Module = require(src.Elements.Module)
-local killAura = Module.new(mainTab, "KillAura", {
-    Title = "Kill Aura",
-    Description = "Golpea a todo enemigo en tu rango.",
-    Icon = "zap",
-    Default = false,
-    Settings = function(m)
-        m:AddSlider("Range", { Text = "Rango", Min = 5, Max = 40, Default = 15 })
-        m:AddToggle("Players", { Text = "Incluir jugadores" })
-    end,
-    Callback = function(on) print("KillAura", on) end,
-})
-killAura.Root.Parent = mainTab.Left
+win:SaveConfig("default")
+win:LoadConfig("default")
 ```
 
-## Controles
+Load a config after constructing the UI or before it: values for controls created later are applied when those controls register. Colors and enum keybinds are encoded and restored as their original Roblox types.
 
-- **RightShift**: mostrar / ocultar ventana
+## Icon assets
 
-## Sistema de iconos
-
-Los controles aceptan nombres tipo Lucide, por ejemplo `house`, `zap`, `search`, `gauge` o `settings`. Las librerías pueden registrar assets propios sin cambiar cada llamada:
+Built-in glyph icons need no files. To use a downloaded PNG, register a URL explicitly; the library downloads it once to `VeilUI/icons/` and loads it through `getcustomasset`.
 
 ```lua
-local Icons = require(src.Icons)
-
-Icons.Register({
-    house = "rbxassetid://000000000",
-    ["layout-dashboard"] = {
-        Image = "rbxassetid://000000001",
-    },
+Veil.Icons.Register({
+    custom = { Image = "https://example.com/icon.png" },
 })
-
--- Assets dentro de una spritesheet
-Icons.Register({
-    search = {
-        Image = "rbxassetid://000000002",
-        RectOffset = Vector2.new(0, 32),
-        RectSize = Vector2.new(32, 32),
-    },
-})
-
-Icons.RegisterAlias("inicio", "house")
 ```
+
+Icon caching requires the executor's `writefile`, `isfile`, `isfolder`, `makefolder`, `getcustomasset`, and HTTP functions. No library Lua code is written to the executor filesystem.
+
+## Updating the bundle
+
+`veil.lua` is the distributable. When source files in `src/` change, regenerate the bundled file before publishing so the raw GitHub loadstring stays current.

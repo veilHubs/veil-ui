@@ -6,6 +6,8 @@ local Icons = {
 	Aliases = {},
 }
 
+local assetResolver
+
 local DEFAULT_GLYPH_ALIASES = {
 	["activity"] = "↗",
 	["alert-circle"] = "!",
@@ -99,6 +101,11 @@ function Icons.RegisterAlias(alias, name)
 	if normalizedAlias and normalizedName then
 		Icons.Aliases[normalizedAlias] = normalizedName
 	end
+
+	function Icons.SetAssetResolver(resolver)
+		assert(resolver == nil or type(resolver) == "function", "Icon asset resolver must be a function or nil")
+		assetResolver = resolver
+	end
 end
 
 function Icons.Resolve(name)
@@ -165,7 +172,11 @@ function Icons.Create(parent, name, fallbackText, size)
 		image.Size = UDim2.fromOffset(size, size)
 		image.AnchorPoint = Vector2.new(0.5, 0.5)
 		image.Position = UDim2.fromScale(0.5, 0.5)
-		image.Image = data.Image or data.Url or data.Asset or ""
+		local source = data.Image or data.Url or data.Asset or ""
+		if assetResolver then
+			source = assetResolver(name, source, data) or source
+		end
+		image.Image = source
 		image.ImageRectOffset = data.RectOffset or Vector2.zero
 		image.ImageRectSize = data.RectSize or Vector2.zero
 		image.ImageColor3 = data.Color or Color3.new(1, 1, 1)
@@ -178,7 +189,8 @@ function Icons.Create(parent, name, fallbackText, size)
 		image.Size = UDim2.fromOffset(size, size)
 		image.AnchorPoint = Vector2.new(0.5, 0.5)
 		image.Position = UDim2.fromScale(0.5, 0.5)
-		image.Image = data
+		local source = assetResolver and (assetResolver(name, data, data) or data) or data
+		image.Image = source
 		image.Parent = parent
 		return image, "ImageColor3", "ImageTransparency"
 	end

@@ -1,6 +1,6 @@
 -- WindowTabs.lua · Veil UI
 -- Extiende Window con AddSection, AddTab, SelectTab, UpdateCount
--- Uso: require(script.Parent.WindowTabs)(Window)  antes de Window.new
+-- Initializes the tab API on a Window class.
 
 local Theme = require(script.Parent.Theme)
 local Util = require(script.Parent.Util)
