@@ -1,0 +1,42 @@
+-- Elements/Attach.lua · Veil UI · Fase 3
+-- Extiende Groupbox con AddButton, AddToggle, AddSlider, AddLabel, AddParagraph
+-- Requerir UNA sola vez desde example.lua
+
+local Groupbox = require(script.Parent.Parent.Groupbox)
+local Button = require(script.Parent.Button)
+local Toggle = require(script.Parent.Toggle)
+local Slider = require(script.Parent.Slider)
+local Text = require(script.Parent.Text)
+
+function Groupbox:AddButton(config)
+	local b = Button.new(self, config)
+	self:_Add(b.Root, b.Text)
+	return b
+end
+
+function Groupbox:AddToggle(flag, config)
+	local t = Toggle.new(self, flag, config)
+	self:_Add(t.Root, t.Text)
+	return t
+end
+
+function Groupbox:AddSlider(flag, config)
+	local s = Slider.new(self, flag, config)
+	self:_Add(s.Root, s.Text)
+	return s
+end
+
+function Groupbox:AddLabel(text)
+	local l = Text.Label(self, text)
+	self:_Add(l.Root, text)
+	return l
+end
+
+function Groupbox:AddParagraph(config)
+	config = config or {}
+	local p = Text.Paragraph(self, config)
+	self:_Add(p.Root, config.Title)
+	return p
+end
+
+return Groupbox

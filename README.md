@@ -1,4 +1,4 @@
-# Veil UI - Phase 1
+# Veil UI - Phase 3
 
 Librería UI para Roblox (Luau).
 
@@ -9,7 +9,14 @@ veil-ui/
 ├── src/
 │   ├── Theme.lua
 │   ├── Util.lua
-│   └── Window.lua
+│   ├── Window.lua
+│   └── Elements/
+│       ├── Attach.lua
+│       ├── Button.lua
+│       ├── Common.lua
+│       ├── Slider.lua
+│       ├── Text.lua
+│       └── Toggle.lua
 └── example.lua
 ```
 
@@ -17,7 +24,8 @@ veil-ui/
 
 1. Crea una carpeta `VeilUI` en ReplicatedStorage o en el LocalScript.
 2. Dentro pon los archivos de `src/` como ModuleScripts.
-3. El `example.lua` va como LocalScript (ajusta los `require` según la ruta).
+3. El `example.lua` va como LocalScript y debe estar junto a `Theme`, `Window`, `WindowTabs` y `Elements`.
+4. `WindowTabs`, `Groupbox`, `Paint` e `Icons` también son necesarios, pero aún no están incluidos en este repositorio.
 
 ## Controles
 

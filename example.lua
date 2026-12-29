@@ -1,9 +1,10 @@
--- example.lua
--- Veil UI v1.2 - Phase 1 Example
--- Pega esto en un LocalScript en Roblox Studio
+-- example.lua · Veil UI · Fase 3
+-- Pega esto como LocalScript. Ajusta los require según tu estructura.
 
 local Theme = require(script.Parent.Theme)
 local Window = require(script.Parent.Window)
+require(script.Parent.WindowTabs)(Window)
+require(script.Parent.Elements.Attach)
 
 local win = Window.new({
 	Title = "Veil Hub",
@@ -13,4 +14,64 @@ local win = Window.new({
 	Theme = "Veil",
 })
 
-print("Veil UI Phase 1 loaded. Press RightShift to toggle.")
+win:AddSection("General")
+win:AddTab({ Name = "Inicio", Icon = "layout-dashboard", Description = "Resumen de tu sesión", FullWidth = true })
+local main = win:AddTab({ Name = "Main", Icon = "house", Description = "Farm automático y jugador" })
+win:AddTab({ Name = "Combat", Icon = "swords", Description = "Módulos de combate", FullWidth = true })
+win:AddTab({ Name = "Visuals", Icon = "eye", Badge = "NEW", Description = "ESP y mundo" })
+win:AddTab({ Name = "Player", Icon = "user", Description = "Movimiento y servidor" })
+win:AddSection("Sistema")
+win:AddTab({ Name = "Settings", Icon = "settings", Description = "Interfaz y configs" })
+
+-- Columna izquierda
+local farm = main:AddTabbox({ Name = "Farm", Icon = "swords", Side = "Left" })
+local nivel = farm:AddTab("Nivel")
+nivel:AddToggle("AutoFarm", {
+	Text = "Auto Farm",
+	Icon = "swords",
+	Default = false,
+	Tooltip = "Ataca a los NPCs de tu nivel.",
+	Callback = function(on) print("AutoFarm", on) end,
+})
+nivel:AddSlider("FarmDistance", { Text = "Distancia", Min = 5, Max = 50, Default = 18, Suffix = " studs" })
+nivel:AddDivider("Extras")
+nivel:AddButton({ Text = "Teleport a la isla", Icon = "map-pin", Variant = "Primary", Callback = function() print("teleport") end })
+
+local bosses = farm:AddTab("Bosses")
+bosses:AddToggle("AutoBoss", { Text = "Auto Boss", Icon = "skull", Tag = "risk", Hint = "Pelea al boss cuando aparece." })
+
+local frutas = farm:AddTab("Frutas")
+frutas:AddToggle("Fruits", { Text = "Recolectar frutas", Icon = "apple", Default = true })
+frutas:AddDivider("Frutas")
+
+-- Columna derecha
+local jugador = main:AddGroupbox({ Name = "Jugador", Icon = "user", Side = "Right" })
+jugador:AddSlider("WalkSpeed", { Text = "WalkSpeed", Min = 16, Max = 200, Default = 16 })
+jugador:AddToggle("InfJump", {
+	Text = "Infinite Jump",
+	Icon = "chevrons-up",
+	Tag = "risk",
+	Tooltip = "Salta sin límite de altura.",
+	Callback = function(on) print("InfJump", on) end,
+})
+
+local estado = main:AddGroupbox({ Name = "Estado", Icon = "activity", Side = "Right" })
+estado:AddLabel("Sesión: 00:42:18 · Beli ganados: 2.4M")
+estado:AddParagraph({ Title = "Tip", Content = "Activa Auto Farm para desbloquear sus opciones dependientes." })
+estado:AddButton({
+	Text = "Descargar UI",
+	Icon = "log-out",
+	Variant = "Danger",
+	Confirm = true,
+	Callback = function() print("unload") end,
+})
+
+win:SelectTab("Main")
+
+-- Cambio de tema de prueba
+task.spawn(function()
+	for _, name in ipairs({ "Ember", "Ocean", "Sakura", "Veil" }) do
+		task.wait(3)
+		Theme:SetTheme(name)
+	end
+end)
