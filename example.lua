@@ -10,6 +10,8 @@ local Notification = require(src:WaitForChild("Elements"):WaitForChild("Notifica
 Notification.Attach(Window)
 local Search = require(src:WaitForChild("Elements"):WaitForChild("Search"))
 Search.Attach(Window)
+local Loader = require(src:WaitForChild("Elements"):WaitForChild("Loader"))
+Loader.Attach(Window)
 
 local win = Window.new({
 	Title = "Veil Hub",
@@ -96,6 +98,13 @@ estado:AddButton({
 
 win:SelectTab("Main")
 win:Notify({ Title = "Actualización", Content = "Nuevo tab: Visuals", Type = "info", Duration = 4 })
+win:ShowLoader({
+	Steps = { "Executor", "Juego", "Config", "UI" },
+	Duration = 2.4,
+	OnFinish = function()
+		print("Loader terminado")
+	end,
+})
 
 -- Cambio de tema de prueba
 task.spawn(function()

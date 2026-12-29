@@ -24,6 +24,7 @@ veil-ui/
 │       ├── Dependency.lua
 │       ├── Dropdown.lua
 │       ├── Keybind.lua
+│       ├── Loader.lua
 │       ├── Notification.lua
 │       ├── Progress.lua
 │       ├── Search.lua
@@ -68,7 +69,7 @@ grupo:AddColorPicker("ESPColor", {
 
 Keybind lets users assign a keyboard or mouse button; Escape clears the binding. Its `Mode` option is not wired to an activation callback yet. ColorPicker includes a swatch, hue bar and editable hex value; its saturation/value area is currently visual only.
 
-## Búsqueda, dependencias, progreso y notificaciones
+## Búsqueda, dependencias, progreso, notificaciones y loader
 
 ```lua
 local Search = require(src.Elements.Search)
@@ -86,6 +87,16 @@ grupo:AddProgress({ Text = "Nivel 1240 → 1241", Value = 64 })
 local Notification = require(src.Elements.Notification)
 Notification.Attach(Window)
 win:Notify({ Title = "Actualización", Content = "Nuevo tab: Visuals", Type = "info", Duration = 4 })
+
+local Loader = require(src.Elements.Loader)
+Loader.Attach(Window)
+win:ShowLoader({
+    Steps = { "Executor", "Juego", "Config", "UI" },
+    Duration = 2.4,
+    OnFinish = function()
+        print("Loader terminado")
+    end,
+})
 ```
 
 ## Controles
