@@ -25,6 +25,7 @@ veil-ui/
 │       ├── Dropdown.lua
 │       ├── Keybind.lua
 │       ├── Loader.lua
+│       ├── Module.lua
 │       ├── Notification.lua
 │       ├── Progress.lua
 │       ├── Search.lua
@@ -97,6 +98,20 @@ win:ShowLoader({
         print("Loader terminado")
     end,
 })
+
+local Module = require(src.Elements.Module)
+local killAura = Module.new(mainTab, "KillAura", {
+    Title = "Kill Aura",
+    Description = "Golpea a todo enemigo en tu rango.",
+    Icon = "zap",
+    Default = false,
+    Settings = function(m)
+        m:AddSlider("Range", { Text = "Rango", Min = 5, Max = 40, Default = 15 })
+        m:AddToggle("Players", { Text = "Incluir jugadores" })
+    end,
+    Callback = function(on) print("KillAura", on) end,
+})
+killAura.Root.Parent = mainTab.Left
 ```
 
 ## Controles

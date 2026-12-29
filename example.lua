@@ -12,6 +12,7 @@ local Search = require(src:WaitForChild("Elements"):WaitForChild("Search"))
 Search.Attach(Window)
 local Loader = require(src:WaitForChild("Elements"):WaitForChild("Loader"))
 Loader.Attach(Window)
+local Module = require(src:WaitForChild("Elements"):WaitForChild("Module"))
 
 local win = Window.new({
 	Title = "Veil Hub",
@@ -54,6 +55,20 @@ bosses:AddToggle("AutoBoss", { Text = "Auto Boss", Icon = "skull", Tag = "risk",
 local frutas = farm:AddTab("Frutas")
 frutas:AddToggle("Fruits", { Text = "Recolectar frutas", Icon = "apple", Default = true })
 frutas:AddDivider("Frutas")
+
+local killAura = Module.new(main, "KillAura", {
+	Title = "Kill Aura",
+	Description = "Golpea a todo enemigo en tu rango.",
+	Icon = "zap",
+	Default = false,
+	Settings = function(moduleSettings)
+		moduleSettings:AddSlider("Range", { Text = "Rango", Min = 5, Max = 40, Default = 15 })
+		moduleSettings:AddToggle("Players", { Text = "Incluir jugadores" })
+	end,
+	Callback = function(on) print("KillAura", on) end,
+})
+killAura.Root.LayoutOrder = main:_nextOrder()
+killAura.Root.Parent = main.Left
 
 -- Columna derecha
 local jugador = main:AddGroupbox({ Name = "Jugador", Icon = "user", Side = "Right" })
