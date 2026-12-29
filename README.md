@@ -7,9 +7,15 @@ Librería UI para Roblox (Luau).
 ```
 veil-ui/
 ├── src/
+│   ├── Groupbox.lua
+│   ├── Icons.lua
+│   ├── Paint.lua
+│   ├── Tab.lua
+│   ├── Tabbox.lua
 │   ├── Theme.lua
 │   ├── Util.lua
 │   ├── Window.lua
+│   ├── WindowTabs.lua
 │   └── Elements/
 │       ├── Attach.lua
 │       ├── Button.lua
@@ -22,10 +28,9 @@ veil-ui/
 
 ## Cómo probar en Studio
 
-1. Crea una carpeta `VeilUI` en ReplicatedStorage o en el LocalScript.
-2. Dentro pon los archivos de `src/` como ModuleScripts.
-3. El `example.lua` va como LocalScript y debe estar junto a `Theme`, `Window`, `WindowTabs` y `Elements`.
-4. `WindowTabs`, `Groupbox`, `Paint` e `Icons` también son necesarios, pero aún no están incluidos en este repositorio.
+1. Crea una carpeta `src` en ReplicatedStorage y copia dentro los módulos de `src/`, incluyendo la subcarpeta `Elements/`.
+2. Pon `example.lua` como LocalScript junto a la carpeta `src`.
+3. El ejemplo carga `src/Theme`, `src/Window`, `src/WindowTabs` y `src/Elements/Attach`; `Attach` extiende `Groupbox` con los controles.
 
 ## Controles
 

@@ -1,10 +1,11 @@
 -- example.lua · Veil UI · Fase 3
--- Pega esto como LocalScript. Ajusta los require según tu estructura.
+-- Pega esto como LocalScript junto a la carpeta src/.
 
-local Theme = require(script.Parent.Theme)
-local Window = require(script.Parent.Window)
-require(script.Parent.WindowTabs)(Window)
-require(script.Parent.Elements.Attach)
+local src = script.Parent:WaitForChild("src")
+local Theme = require(src:WaitForChild("Theme"))
+local Window = require(src:WaitForChild("Window"))
+require(src:WaitForChild("WindowTabs"))(Window)
+require(src:WaitForChild("Elements"):WaitForChild("Attach"))
 
 local win = Window.new({
 	Title = "Veil Hub",
